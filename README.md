@@ -61,7 +61,7 @@ en [`docs/ca-separation.md`](docs/ca-separation.md).
 
 Tor es una capa aparte: el resto del sistema no depende de ella.
 
-🚧 **En desarrollo:** validación de configuración y comprobación del puerto de control local. El onion service aún no está implementado.
+🔧 **Implementado, pendiente de verificación end-to-end.** Publica el canal de enrolamiento/canary como onion service v3. Probado con mocks de `stem`, no todavía contra un proceso Tor real. Guía completa en [docs/tor-layer.md](docs/tor-layer.md).
 
 ## Inicio rápido
 
