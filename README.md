@@ -1,5 +1,11 @@
 # Chrono Shield Onion
 
+![Chrono Shield Onion: mesh mTLS y detección de anomalías](docs/img/banner-onion.png)
+
+![Estrellas](https://img.shields.io/github/stars/contactochronoshield-cyber/Chrono-Shield-Onion) ![Licencia](https://img.shields.io/badge/license-Apache_2.0-blue)
+
+Si el proyecto te sirve, apóyalo con una ⭐.
+
 [
 
 
@@ -18,6 +24,12 @@ Parte de [Chrono Shield Networks](https://chronoshieldnetworks.com). Desarrollo 
 - **Correlación entre nodos**: si varios nodos reportan lo mismo en una ventana corta, se marca `COORDINATED_PATTERN`.
 - **Warrant canary**: firma RSA-2048/SHA-256 cada 60 segundos, con firma verificable por terceros.
 - **Métricas Prometheus** en `/metrics`.
+
+## Qué se ve en esta imagen
+
+<img src="docs/img/rack-onion.jpg" alt="Panel de Chrono Shield Onion en un rack" width="420">
+
+Imagen ilustrativa del panel en un rack. La tabla lista los nodos de la red, con el rol y la capa de protección de cada uno.
 
 ## Dos canales, dos niveles de autenticación
 
@@ -106,3 +118,7 @@ Para reportar vulnerabilidades, ver SECURITY.md. Las limitaciones conocidas est�
 ---
 **Leyenda:** ✅ Implementado y probado · 🔧 Código existente, pendiente de despliegue/activación · 🚧 Fase 2/3, en diseño
 
+
+## Licencia
+
+Apache 2.0. Ver [LICENSE](LICENSE).
