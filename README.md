@@ -16,7 +16,7 @@ Parte de [Chrono Shield Networks](https://chronoshieldnetworks.com). Desarrollo 
 - **Canal mesh nodo a nodo** con mTLS estricto y CA propia; los peers nuevos se registran solos.
 - **Detección de anomalías**: CPU sostenido, pérdida de un peer y manipulación de configuración (SHA-256 contra baseline).
 - **Correlación entre nodos**: si varios nodos reportan lo mismo en una ventana corta, se marca `COORDINATED_PATTERN`.
-- **Warrant canary**: firma RSA-2048/SHA-256 cada 60 segundos, verificable por terceros sin confiar en el operador.
+- **Warrant canary**: firma RSA-2048/SHA-256 cada 60 segundos, con firma verificable por terceros.
 - **Métricas Prometheus** en `/metrics`.
 
 ## Dos canales, dos niveles de autenticación
@@ -35,6 +35,12 @@ Parte de [Chrono Shield Networks](https://chronoshieldnetworks.com). Desarrollo 
 | `/mesh/anomalies` | Consulta de anomalías detectadas |
 | `/mesh/canary` | Declaración firmada + clave pública |
 
+## Capa Tor (opcional)
+
+Tor es una capa aparte: el resto del sistema no depende de ella.
+
+🚧 **En desarrollo:** validación de configuración y comprobación del puerto de control local. El onion service aún no está implementado.
+
 ## Inicio rápido
 
 ```bash
@@ -42,8 +48,12 @@ git clone https://github.com/contactochronoshield-cyber/Chrono-Shield-Onion.git
 cd Chrono-Shield-Onion
 pip install -r requirements.txt
 python -m pytest
+```
+
 El repositorio incluye deploy_node.sh y docker-compose.yml para desplegar un nodo.
-Seguridad
+
+## Seguridad
+
 Para reportar vulnerabilidades, ver SECURITY.md. Las limitaciones conocidas están declaradas abajo, en la sección de estado.
 ## Especificaciones Técnicas y Estado de Implementación
 
@@ -81,9 +91,9 @@ Para reportar vulnerabilidades, ver SECURITY.md. Las limitaciones conocidas est�
 ✅ **Implementado y probado** — **Correlación de anomalías entre nodos**: si dos o más nodos distintos reportan el mismo tipo de anomalía dentro de una ventana de tiempo corta, el sistema lo marca como `COORDINATED_PATTERN` — señal de ataque coordinado contra la red, distinto de una falla aislada en un solo nodo.
 
 ### 1.6 Warrant Canary Criptográfico
-✅ **Implementado y probado** — El nodo firma digitalmente (RSA-2048 / SHA-256) una declaración de integridad cada 60 segundos, incluyendo los checksums actuales de su configuración crítica. La firma se publica en `/mesh/canary` junto con la clave pública del nodo, permitiendo a cualquier tercero verificar de forma independiente —sin confiar en el operador ni en el propio nodo— que el sistema no ha sido comprometido. Verificado end-to-end: firma generada, publicada, y validada criptográficamente de forma externa (`openssl dgst -verify`).
+✅ **Implementado y probado** — El nodo firma digitalmente (RSA-2048 / SHA-256) una declaración de integridad cada 60 segundos, incluyendo los checksums actuales de su configuración crítica. La firma se publica en `/mesh/canary` junto con la clave pública del nodo, permitiendo a cualquier tercero verificar la firma de forma independiente y detectar cambios en los checksums publicados. Verificado end-to-end: firma generada, publicada, y validada criptográficamente de forma externa (`openssl dgst -verify`).
 
-⚠️ **Alcance declarado** — Esta es una señal técnica de integridad continua, no un instrumento legal. No sustituye avisos legales sobre órdenes judiciales; es prueba criptográfica de que el código y configuración vigilados no han cambiado sin autorización.
+⚠️ **Alcance declarado** — Esta es una señal técnica de integridad continua, no un instrumento legal. No sustituye avisos legales sobre órdenes judiciales; permite detectar cambios en lo vigilado, pero no protege si alguien controla el nodo y su llave de firma.
 
 ### 1.7 Resiliencia Operativa
 ✅ **Implementado y probado** — `supervisor.py`: proceso supervisor en Python que monitorea el dashboard y el canal mesh, reiniciándolos automáticamente si mueren. Verificado matando procesos a la fuerza (`kill -9`) y confirmando recuperación automática en menos de 15 segundos.
