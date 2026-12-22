@@ -47,6 +47,16 @@ Imagen ilustrativa del panel en un rack. La tabla lista los nodos de la red, con
 | `/mesh/anomalies` | Consulta de anomalías detectadas |
 | `/mesh/canary` | Declaración firmada + clave pública |
 
+## Grafana
+
+Dashboard importable en [`grafana/grafana-dashboard.json`](grafana/grafana-dashboard.json), con
+las métricas reales que expone `/metrics` (CPU, memoria, disco, conexiones activas).
+
+## Separar la CA del nodo operativo
+
+El nodo operativo (mesh + dashboard) nunca necesita la llave privada de la CA. Guía completa
+en [`docs/ca-separation.md`](docs/ca-separation.md).
+
 ## Capa Tor (opcional)
 
 Tor es una capa aparte: el resto del sistema no depende de ella.
