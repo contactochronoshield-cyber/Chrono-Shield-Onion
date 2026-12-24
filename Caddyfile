@@ -1,0 +1,10 @@
+{
+  default_sni localhost
+}
+https://localhost:8443 {
+  tls internal
+  log {
+    output file /data/accesos.log
+  }
+  reverse_proxy chrono-core:5000
+}

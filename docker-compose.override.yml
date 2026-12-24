@@ -1,0 +1,24 @@
+services:
+  vigilante:
+    build: .
+    restart: unless-stopped
+    command: ["sh", "-c", "exec python backend/vigilante.py $$CHRONO_ARCHIVOS"]
+    environment:
+      - CHRONO_ARCHIVOS=${CHRONO_ARCHIVOS:-/vigilados/router.conf}
+      - CHRONO_WEBHOOK=${CHRONO_WEBHOOK:-}
+      - CHRONO_DATA_DIR=/app/backend/data
+    volumes:
+      - ./vigilados:/vigilados:ro
+      - chrono-data:/app/backend/data
+    healthcheck:
+      disable: true
+  https:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  caddy-data:
