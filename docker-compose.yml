@@ -5,9 +5,9 @@ services:
     restart: unless-stopped
     command: ["python", "supervisor.py"]
     ports:
-      - "5000:5000"   # dashboard admin (JWT)
+      - "127.0.0.1:5000:5000"   # dashboard admin (JWT)
       - "5443:5443"   # mesh mTLS
-      - "5444:5444"   # enrolamiento / canary público
+      - "127.0.0.1:5444:5444"   # enrolamiento / canary público
     environment:
       - CHRONO_JWT_SECRET=${CHRONO_JWT_SECRET:?falta CHRONO_JWT_SECRET (source .env.local)}
       - CHRONO_ADMIN_USER=${CHRONO_ADMIN_USER:-admin}

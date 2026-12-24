@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-cd ~/Chrono-Shield-Onion
+cd "$(dirname "$0")"
 
 echo "=== 1. Verificando .env.local ==="
 if [ ! -f .env.local ]; then
