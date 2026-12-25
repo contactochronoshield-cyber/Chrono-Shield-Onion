@@ -24,6 +24,16 @@ Parte de [Chrono Shield Networks](https://chronoshieldnetworks.com). Desarrollo 
 - **Correlación entre nodos**: si varios nodos reportan lo mismo en una ventana corta, se marca `COORDINATED_PATTERN`.
 - **Warrant canary**: firma RSA-2048/SHA-256 cada 60 segundos, con firma verificable por terceros.
 - **Métricas Prometheus** en `/metrics`.
+- **Vigilancia de archivos con alertas**: `vigilante.py` monitorea archivos críticos (ej. configuración del router) por hash SHA-256, registra cada cambio en un log de auditoría append-only y opcionalmente notifica por webhook.
+- **Acceso HTTPS con registro**: Caddy expone el dashboard en `https://localhost:8443` (certificado autofirmado para uso local) con log de accesos a archivo; el puerto se ata a 127.0.0.1, no se expone a internet por defecto.
+- **Cifrado de archivos en reposo** (`cifrar.py`): utilidad de línea de comandos, AES-256-GCM, clave de 256 bits. Independiente del mesh y de la capa Tor.
+
+## Servicios adicionales (docker-compose.override.yml)
+
+- `vigilante`: contenedor aparte que corre `vigilante.py` sobre los archivos listados en `CHRONO_ARCHIVOS` (por defecto `/vigilados/router.conf`), con `CHRONO_WEBHOOK` opcional para alertas.
+- `https`: Caddy como proxy inverso con TLS hacia el dashboard, log de accesos en `/data/accesos.log`.
+
+Estado: 🔧 implementado y con pruebas unitarias (`tests/test_vigilante.py`, `tests/test_cifrar.py`); no desplegado aún en un entorno de producción real.
 
 ## Qué se ve en esta imagen
 
