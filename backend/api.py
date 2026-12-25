@@ -167,5 +167,58 @@ def get_secure_telemetry():
         }
     }), 200
 
+# y exige el permiso "node:control" (que login() ya le da al rol admin).
+
+from security import revocation  # noqa: E402  (ya existe security/__init__.py)
+
+
+def _require_control(request):
+    """Decodifica el JWT y exige el permiso node:control. Devuelve (payload, None) o (None, response)."""
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return None, (jsonify({"error": "UNAUTHORIZED", "message": "Falta token Bearer JWT."}), 401)
+    token = auth_header.split(" ")[1]
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except jwt.ExpiredSignatureError:
+        return None, (jsonify({"error": "TOKEN_EXPIRED"}), 401)
+    except jwt.InvalidTokenError:
+        return None, (jsonify({"error": "INVALID_TOKEN"}), 401)
+    if "node:control" not in payload.get("permissions", []):
+        return None, (jsonify({"error": "FORBIDDEN", "message": "Requiere permiso node:control."}), 403)
+    return payload, None
+
+
+@app.route("/api/v1/quarantine", methods=["GET"])
+def list_quarantine():
+    payload, err = _require_control(request)
+    if err:
+        return err
+    return jsonify({"quarantined": revocation.list_quarantined()}), 200
+
+
+@app.route("/api/v1/quarantine/<node_id>", methods=["POST"])
+def put_quarantine(node_id):
+    payload, err = _require_control(request)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    reason = data.get("reason", "Cuarentena manual")
+    revocation.quarantine(node_id, reason, auto=False)
+    logger.warning("Nodo puesto en cuarentena manualmente: %s (%s) por %s",
+                   node_id, reason, payload.get("sub"))
+    return jsonify({"node_id": node_id, "status": "QUARANTINED"}), 200
+
+
+@app.route("/api/v1/quarantine/<node_id>", methods=["DELETE"])
+def delete_quarantine(node_id):
+    payload, err = _require_control(request)
+    if err:
+        return err
+    released = revocation.release(node_id)
+    if released:
+        logger.warning("Nodo liberado de cuarentena: %s por %s", node_id, payload.get("sub"))
+    return jsonify({"node_id": node_id, "status": "RELEASED" if released else "NOT_QUARANTINED"}), 200
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)

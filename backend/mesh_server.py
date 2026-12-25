@@ -167,6 +167,14 @@ def heartbeat():
     if id_error:
         logger.warning(f"Heartbeat rechazado ({id_error}): dice ser {data.get('node_id')!r}")
         return jsonify({"error": "IDENTITY_MISMATCH"}), 403
+    try:
+        from backend.security import revocation
+    except ImportError:
+        from security import revocation
+    if revocation.is_quarantined(peer_id):
+        logger.warning(f"Heartbeat rechazado: nodo en cuarentena ({peer_id})")
+        return jsonify({"error": "NODE_QUARANTINED"}), 403
+
     cpu = data.get("cpu_percent")
 
     if cpu is not None and cpu >= CPU_ANOMALY_THRESHOLD:

@@ -57,6 +57,26 @@ Imagen ilustrativa del panel en un rack. La tabla lista los nodos de la red, con
 | `/mesh/anomalies` | Consulta de anomalías detectadas |
 | `/mesh/canary` | Declaración firmada + clave pública |
 
+## Contención automática
+
+Cuando `correlation_watcher()` detecta un patrón coordinado (`COORDINATED_PATTERN`:
+el mismo tipo de anomalía reportado por varios nodos en una ventana corta), los nodos
+involucrados se ponen en cuarentena automáticamente: sus próximos heartbeats se
+rechazan con `NODE_QUARANTINED` hasta que un administrador los libere.
+
+Control manual (requiere JWT con permiso `node:control`):
+- `GET /api/v1/quarantine` — lista nodos en cuarentena
+- `POST /api/v1/quarantine/<node_id>` — pone un nodo en cuarentena a mano
+- `DELETE /api/v1/quarantine/<node_id>` — libera un nodo
+
+Estado: 🔧 implementado y probado (`tests/test_revocation.py`); pendiente de
+probarse en un despliegue real con tráfico de ataque simulado (ver `demo/`).
+
+## Demo descargable
+
+Paquete en [`demo/`](demo/) para que un tercero pruebe mesh + detección + cuarentena
+en una VM aislada, sin tocar infraestructura real. Ver [`demo/README.md`](demo/README.md).
+
 ## Grafana
 
 Dashboard importable en [`grafana/grafana-dashboard.json`](grafana/grafana-dashboard.json), con

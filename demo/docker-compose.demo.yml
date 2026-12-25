@@ -1,0 +1,35 @@
+# Paquete de demostración: añade 2 nodos "peer" simulados sobre el
+# docker-compose.yml normal, todo en una red Docker privada (sin tocar
+# ningún nodo real). Úsalo así:
+#   docker compose -f docker-compose.yml -f demo/docker-compose.demo.yml up -d
+#
+# Los valores de CHRONO_ENROLL_TOKEN y CHRONO_CA_SHA256 los rellena
+# demo/run_demo.sh automáticamente: no los pongas a mano.
+services:
+  peer-1:
+    build: ..
+    command: ["python", "backend/mesh_client.py"]
+    environment:
+      - CHRONO_NODE_ID=demo-peer-1
+      - CHRONO_NODE_LOCATION=oficina-demo-1
+      - CHRONO_MAIN_NODE=chrono-core
+      - CHRONO_ENROLL_PORT=5444
+      - CHRONO_ENROLL_TOKEN=${PEER1_TOKEN:?falta token, corre demo/run_demo.sh}
+      - CHRONO_CA_SHA256=${CA_SHA256:?falta fingerprint, corre demo/run_demo.sh}
+    depends_on:
+      chrono-core:
+        condition: service_healthy
+
+  peer-2:
+    build: ..
+    command: ["python", "backend/mesh_client.py"]
+    environment:
+      - CHRONO_NODE_ID=demo-peer-2
+      - CHRONO_NODE_LOCATION=oficina-demo-2
+      - CHRONO_MAIN_NODE=chrono-core
+      - CHRONO_ENROLL_PORT=5444
+      - CHRONO_ENROLL_TOKEN=${PEER2_TOKEN:?falta token, corre demo/run_demo.sh}
+      - CHRONO_CA_SHA256=${CA_SHA256:?falta fingerprint, corre demo/run_demo.sh}
+    depends_on:
+      chrono-core:
+        condition: service_healthy
